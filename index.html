@@ -1232,6 +1232,60 @@ var Lx = (function () {
       losning: ['Mellan ' + st + ' stolpar finns ' + (st - 1) + ' mellanrum: ' + (st - 1) + ' · ' + fmt(mel) + ' = ' + fmt(Math.round((st - 1) * mel * 100) / 100) + ' m', 'Stolparna: ' + st + ' · ' + fmt(B) + ' = ' + fmt(Math.round(st * B * 100) / 100) + ' m', 'Hela staketet: ' + fmt(L2) + ' m'] };
   };
 
+  // ---------- Gångertabellen ----------
+  // Slumpade tabellfrågor. Ingen nivå, så att ordningen blir helt slumpad.
+  function gtTips(a, b) {
+    var t = {
+      2: 'Två gånger är detsamma som att dubbla. Vad är dubbelt av ' + b + '?',
+      3: 'Räkna tre i taget: 3, 6, 9 …',
+      4: 'Fyra gånger är dubbelt av två gånger. Börja med 2 · ' + b + '.',
+      5: 'Fem gånger är hälften av tio gånger. Vad är 10 · ' + b + '?',
+      6: 'Sex gånger är fem gånger och en gång till. Börja med 5 · ' + b + '.',
+      7: 'Sju gånger är fem gånger plus två gånger.',
+      8: 'Åtta gånger är dubbelt av fyra gånger. Börja med 4 · ' + b + '.',
+      9: 'Nio gånger är tio gånger minus en gång. Börja med 10 · ' + b + '.',
+      10: 'Tio gånger: sätt en nolla efter talet.'
+    };
+    return t[a];
+  }
+  function gtSatt(a, b) {
+    var p = a * b;
+    if (a === 4) return '2 · ' + b + ' = ' + (2 * b) + ', och dubbelt så mycket är ' + p + '.';
+    if (a === 5) return '10 · ' + b + ' = ' + (10 * b) + ', och hälften är ' + p + '.';
+    if (a === 6) return '5 · ' + b + ' = ' + (5 * b) + ', och ' + (5 * b) + ' + ' + b + ' = ' + p + '.';
+    if (a === 7) return '5 · ' + b + ' = ' + (5 * b) + ' och 2 · ' + b + ' = ' + (2 * b) + '. ' + (5 * b) + ' + ' + (2 * b) + ' = ' + p + '.';
+    if (a === 8) return '4 · ' + b + ' = ' + (4 * b) + ', och dubbelt så mycket är ' + p + '.';
+    if (a === 9) return '10 · ' + b + ' = ' + (10 * b) + ', och ' + (10 * b) + ' − ' + b + ' = ' + p + '.';
+    return null;
+  }
+  function gtRad(a, b) {
+    var r = []; for (var i = 1; i <= b; i++) r.push(a * i);
+    return a + ':ans tabell: ' + r.join(', ');
+  }
+  function gtFraga(r, tabeller, bak) {
+    var a = valj(r, tabeller), b = heltal(r, 2, 10), p = a * b, vand = r() < 0.5;
+    var x = vand ? b : a, y = vand ? a : b;
+    var satt = gtSatt(a, b);
+    if (!bak) {
+      var los = [x + ' · ' + y + ' = ' + p];
+      if (satt) los.push(satt);
+      los.push(gtRad(a, b));
+      if (vand) los.push('Det spelar ingen roll i vilken ordning man räknar: ' + b + ' · ' + a + ' = ' + a + ' · ' + b + '.');
+      return { typ: 'svar', text: 'Räkna ut.', uttryck: x + ' · ' + y, falt: [{ typ: 'tal', svar: String(p) }], ledtrad: gtTips(a, b), losning: los };
+    }
+    // Baklänges: vilket tal fattas? Den kända faktorn är tabellen a.
+    var forst = r() < 0.5, uttr = forst ? '? · ' + a + ' = ' + p : a + ' · ? = ' + p;
+    return { typ: 'svar', text: 'Vilket tal fattas?', uttryck: uttr, falt: [{ typ: 'tal', svar: String(b) }],
+      ledtrad: 'Vilket tal gånger ' + a + ' blir ' + p + '? Räkna ' + a + ':ans tabell tills du kommer till ' + p + '.',
+      losning: [gtRad(a, b) + '. Det är ' + b + ' steg.', 'Svar: ' + (forst ? b + ' · ' + a : a + ' · ' + b) + ' = ' + p, 'Det är samma sak som ' + p + ' / ' + a + ' = ' + b + '.'] };
+  }
+  G.gt_latta = function (r) { return gtFraga(r, [2, 5, 10]); };
+  G.gt_34 = function (r) { return gtFraga(r, [3, 4]); };
+  G.gt_67 = function (r) { return gtFraga(r, [6, 7]); };
+  G.gt_89 = function (r) { return gtFraga(r, [8, 9]); };
+  G.gt_alla = function (r) { return gtFraga(r, [2, 3, 4, 5, 6, 7, 8, 9, 10]); };
+  G.gt_bak = function (r) { return gtFraga(r, [2, 3, 4, 5, 6, 7, 8, 9, 10], true); };
+
   function genPass(lista, antal, c, seed) {
     var r = slump(seed === undefined ? (Date.now() ^ Math.floor(Math.random() * 1e9)) : seed);
     var ordning = [];
@@ -1265,6 +1319,17 @@ if (typeof module !== 'undefined') module.exports = Lx;
    Frågetyper: val (flerval), svar (skriv in svaret), kort (förklara med egna ord),
    ordna (storleksordning) och pil (pilkastning). {3/4} visas som ett bråk. */
 var LAXOR = [
+  {
+    id: 'ganger', amne: 'matte', titel: 'Gångertabellen', under: 'Tabellerna 2–10 i slumpad ordning', ny: true,
+    pass: [
+      { id: 'latta', titel: '2:ans, 5:ans och 10:ans tabell', under: 'De lättaste tabellerna', gen: ['gt_latta'], antal: 15, spelVar: 5 },
+      { id: 't34', titel: '3:ans och 4:ans tabell', under: 'Slumpade frågor', gen: ['gt_34'], antal: 15, spelVar: 5 },
+      { id: 't67', titel: '6:ans och 7:ans tabell', under: 'Slumpade frågor', gen: ['gt_67'], antal: 15, spelVar: 5 },
+      { id: 't89', titel: '8:ans och 9:ans tabell', under: 'Slumpade frågor', gen: ['gt_89'], antal: 15, spelVar: 5 },
+      { id: 'alla', titel: 'Hela gångertabellen', under: 'Alla tabeller 2–10 blandat', gen: ['gt_alla'], antal: 20, spelVar: 5 },
+      { id: 'bak', titel: 'Baklänges: vilket tal fattas?', under: 'Till exempel ? · 7 = 56', gen: ['gt_bak'], antal: 15, spelVar: 5 }
+    ]
+  },
   {
     id: 'religion', amne: 'so', titel: 'Kristendomen och islam', under: 'SO – religionskunskap för åk 4–6', ny: true,
     pass: [
@@ -2697,7 +2762,7 @@ if (typeof module !== "undefined") module.exports = GEO;
     }
     if (!fragor.length) { toast('Det finns inga frågor att öva på just nu.'); return visa('hem'); }
     if (setId !== 'igen') aktivtSet = setId;
-    P = { setId: setId, passId: passId, titel: pass.titel, fragor: fragor, i: 0, resultat: [], stjarnorIPass: 0, rorelserFore: upplasta().length };
+    P = { setId: setId, passId: passId, titel: pass.titel, fragor: fragor, i: 0, spelVar: pass.spelVar || 3, resultat: [], stjarnorIPass: 0, rorelserFore: upplasta().length };
     nyFraga();
     visa('pass');
   }
@@ -2873,7 +2938,7 @@ if (typeof module !== "undefined") module.exports = GEO;
     if (P.i + 1 >= P.fragor.length) return avsluta();
     var gjorda = P.i + 1;
     P.i++; nyFraga();
-    if (gjorda % 3 === 0) { P.mittSpel = true; visa('spel'); return; }
+    if (gjorda % (P.spelVar || 3) === 0) { P.mittSpel = true; visa('spel'); return; }
     render();
   }
   function avsluta() {

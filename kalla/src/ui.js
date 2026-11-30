@@ -405,7 +405,7 @@
     }
     if (!fragor.length) { toast('Det finns inga frågor att öva på just nu.'); return visa('hem'); }
     if (setId !== 'igen') aktivtSet = setId;
-    P = { setId: setId, passId: passId, titel: pass.titel, fragor: fragor, i: 0, resultat: [], stjarnorIPass: 0, rorelserFore: upplasta().length };
+    P = { setId: setId, passId: passId, titel: pass.titel, fragor: fragor, i: 0, spelVar: pass.spelVar || 3, resultat: [], stjarnorIPass: 0, rorelserFore: upplasta().length };
     nyFraga();
     visa('pass');
   }
@@ -581,7 +581,7 @@
     if (P.i + 1 >= P.fragor.length) return avsluta();
     var gjorda = P.i + 1;
     P.i++; nyFraga();
-    if (gjorda % 3 === 0) { P.mittSpel = true; visa('spel'); return; }
+    if (gjorda % (P.spelVar || 3) === 0) { P.mittSpel = true; visa('spel'); return; }
     render();
   }
   function avsluta() {

@@ -5,6 +5,17 @@
    ordna (storleksordning) och pil (pilkastning). {3/4} visas som ett bråk. */
 var LAXOR = [
   {
+    id: 'ganger', amne: 'matte', titel: 'Gångertabellen', under: 'Tabellerna 2–10 i slumpad ordning', ny: true,
+    pass: [
+      { id: 'latta', titel: '2:ans, 5:ans och 10:ans tabell', under: 'De lättaste tabellerna', gen: ['gt_latta'], antal: 15, spelVar: 5 },
+      { id: 't34', titel: '3:ans och 4:ans tabell', under: 'Slumpade frågor', gen: ['gt_34'], antal: 15, spelVar: 5 },
+      { id: 't67', titel: '6:ans och 7:ans tabell', under: 'Slumpade frågor', gen: ['gt_67'], antal: 15, spelVar: 5 },
+      { id: 't89', titel: '8:ans och 9:ans tabell', under: 'Slumpade frågor', gen: ['gt_89'], antal: 15, spelVar: 5 },
+      { id: 'alla', titel: 'Hela gångertabellen', under: 'Alla tabeller 2–10 blandat', gen: ['gt_alla'], antal: 20, spelVar: 5 },
+      { id: 'bak', titel: 'Baklänges: vilket tal fattas?', under: 'Till exempel ? · 7 = 56', gen: ['gt_bak'], antal: 15, spelVar: 5 }
+    ]
+  },
+  {
     id: 'religion', amne: 'so', titel: 'Kristendomen och islam', under: 'SO – religionskunskap för åk 4–6', ny: true,
     pass: [
       { id: 'krist1', titel: 'Kristendomen: grunderna', under: 'Bibeln, Jesus, kyrkan och de viktigaste tankarna', fragor: [

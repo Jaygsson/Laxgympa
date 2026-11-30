@@ -140,6 +140,27 @@ for (const g of Object.keys(L.G)) {
   anta(rel.pass.filter(p => p.fragor).every(p => p.fragor.length >= 8), 'religion: varje station har minst 8 frågor');
 }
 
+// 4d. Gångertabellen: oberoende kontroll av alla tabellgeneratorer
+{
+  const tab = { gt_latta: [2, 5, 10], gt_34: [3, 4], gt_67: [6, 7], gt_89: [8, 9], gt_alla: [2, 3, 4, 5, 6, 7, 8, 9, 10], gt_bak: [2, 3, 4, 5, 6, 7, 8, 9, 10] };
+  for (const [g, tabeller] of Object.entries(tab)) {
+    let ok = true; const sedda = new Set();
+    for (let seed = 1; seed <= 2000 && ok; seed++) {
+      const q = L.G[g](L.slump(seed * 31 + 7), {}), u = q.uttryck, svar = +q.falt[0].svar;
+      let m, vant;
+      if ((m = u.match(/^(\d+) · (\d+)$/))) { vant = +m[1] * +m[2]; if (!tabeller.includes(+m[1]) && !tabeller.includes(+m[2])) ok = false; }
+      else if ((m = u.match(/^\? · (\d+) = (\d+)$/)) || (m = u.match(/^(\d+) · \? = (\d+)$/))) vant = +m[2] / +m[1];
+      if (vant !== svar || q.niva) { anta(false, `${g}: ${u} facit ${svar}, ska vara ${vant}`); ok = false; }
+      if (!L.kolla(q, [String(svar)]).ok || L.kolla(q, [String(svar + 1)]).ok) { anta(false, `${g}: rättningen fel för ${u}`); ok = false; }
+      sedda.add(u);
+    }
+    anta(ok, `gångertabellen ${g} stämmer i 2000 frågor (${sedda.size} olika)`);
+  }
+  // Ett pass ska inte upprepa samma fråga
+  const pass = L.genPass(['gt_34'], 15, {}, 42);
+  anta(new Set(pass.map(q => q.uttryck)).size === 15, 'gångertabellen: inga dubbletter i ett pass');
+}
+
 // 5. Femmans matte: oberoende kontroll av de nya generatorerna och minus-knappen
 const nyaGen = { procent: 0, brak_av: 0, enhet: 0, omkrets_area: 0, negativa: 0, lagesmatt: 0, ekvation: 0, monster: 0, gange10: 0, proportion: 0 };
 const tal = s => L.parseTal(s);
