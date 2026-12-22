@@ -21,6 +21,9 @@
       if (S.figur === par[0]) { S.figur = par[1]; andrat = true; }
       if (S.namnPa && S.namnPa[par[0]] !== undefined) { if (S.namnPa[par[1]] === undefined) S.namnPa[par[1]] = S.namnPa[par[0]]; delete S.namnPa[par[0]]; andrat = true; }
     });
+    // Fanto heter Fanto från början, så att appen inte frågar efter namnet
+    S.namnPa = S.namnPa || {};
+    if (S.namnPa.elefant === undefined) { S.namnPa.elefant = 'Fanto'; andrat = true; }
     if ((S.v || 1) < 2) {
       S.missade = (S.missade || []).map(function (m) {
         var d = m.ref ? m.ref.split('/') : null;

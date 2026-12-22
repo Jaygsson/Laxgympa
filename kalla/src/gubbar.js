@@ -6,7 +6,8 @@ var Gubbar = (function () {
   var K = 'var(--kontur)', uid = 0;
   var LISTA = [
     { id: 'kanin', namn: 'Kaninen' }, { id: 'docka', namn: 'Dockan' }, { id: 'hast', namn: 'Hästen' },
-    { id: 'panda', namn: 'Röda pandan' }, { id: 'blaapa', namn: 'Blå apan', apa: true }, { id: 'ljusapa', namn: 'Ljusa apan', apa: true }
+    { id: 'panda', namn: 'Röda pandan' }, { id: 'blaapa', namn: 'Blå apan', apa: true }, { id: 'ljusapa', namn: 'Ljusa apan', apa: true },
+    { id: 'elefant', namn: 'Fanto' }
   ];
   var BODY = 'M58 108 C64 98 96 98 102 108 L106 146 C98 154 62 154 54 146 Z';
 
@@ -115,6 +116,25 @@ var Gubbar = (function () {
         '<circle cx="69" cy="63" r="7.5" fill="#8A4522" stroke="' + K + '" stroke-width="1.5"/><circle cx="91" cy="63" r="7.5" fill="#8A4522" stroke="' + K + '" stroke-width="1.5"/>' +
         ogon(69, 91, 63, 3.8, 3.8) +
         '<path d="M77 81 L80 84 L83 81 M80 84 L80 87" stroke="' + K + '" stroke-width="1.8" stroke-linecap="round" fill="none"/>' + munnar(91, 8, false);
+    },
+    elefant: function () {
+      var g = '#A9A3A0', mork = '#8C8582', ljus = '#B9B4B1', bete = '#F3F0F8', snabel = 'M80 70 C80 90 77 101 80 109 Q84 116 91 113';
+      // Fanto: grå gosedjurselefant med stora hängande öron, vita betar, broderade bruna ögon och lång snabel med veck
+      return '<ellipse cx="44" cy="72" rx="16" ry="27" fill="' + g + '" stroke="' + K + '" stroke-width="3" transform="rotate(14 44 72)"/><ellipse cx="46" cy="72" rx="9" ry="19" fill="' + mork + '" opacity=".55" transform="rotate(14 46 72)"/>' +
+        '<ellipse cx="116" cy="72" rx="16" ry="27" fill="' + g + '" stroke="' + K + '" stroke-width="3" transform="rotate(-14 116 72)"/><ellipse cx="114" cy="72" rx="9" ry="19" fill="' + mork + '" opacity=".55" transform="rotate(-14 114 72)"/>' +
+        '<ellipse cx="80" cy="64" rx="35" ry="32" fill="' + g + '" stroke="' + K + '" stroke-width="3"/>' +
+        '<path d="M80 34 Q77 50 80 62" fill="none" stroke="' + mork + '" stroke-width="2" stroke-linecap="round"/>' +
+        '<ellipse cx="62" cy="80" rx="8" ry="5" fill="#E9A9B8" opacity=".55"/><ellipse cx="98" cy="80" rx="8" ry="5" fill="#E9A9B8" opacity=".55"/>' +
+        '<g class="m m-glad"><path d="M63 90 Q67 96 72 93" fill="none" stroke="' + K + '" stroke-width="2.6" stroke-linecap="round"/><path d="M88 93 Q93 96 97 90" fill="none" stroke="' + K + '" stroke-width="2.6" stroke-linecap="round"/></g>' +
+        '<g class="m m-jubel"><path d="M62 88 Q80 112 98 88 Z" fill="' + K + '" stroke="' + K + '" stroke-width="2" stroke-linejoin="round"/><ellipse cx="80" cy="99" rx="7" ry="3.5" fill="#F49AB8"/></g>' +
+        '<g class="m m-hmm"><path d="M63 94 Q67 91 72 93" fill="none" stroke="' + K + '" stroke-width="2.6" stroke-linecap="round"/><path d="M88 93 Q93 91 97 94" fill="none" stroke="' + K + '" stroke-width="2.6" stroke-linecap="round"/></g>' +
+        '<path d="M72 82 Q62 86 59 96 Q66 93 74 88 Z" fill="' + bete + '" stroke="' + K + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<path d="M88 82 Q98 86 101 96 Q94 93 86 88 Z" fill="' + bete + '" stroke="' + K + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<path d="' + snabel + '" fill="none" stroke="' + K + '" stroke-width="17" stroke-linecap="round"/><path d="' + snabel + '" fill="none" stroke="' + g + '" stroke-width="11" stroke-linecap="round"/>' +
+        '<path d="M75 82 Q80 85 85 82 M75 89 Q80 92 85 89 M74 96 Q79 99 84 96 M75 103 Q80 106 85 102" fill="none" stroke="' + mork + '" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<ellipse cx="91.5" cy="112.5" rx="3.2" ry="2.6" fill="#6A5551" transform="rotate(-20 91.5 112.5)"/>' +
+        '<ellipse cx="66" cy="62" rx="7" ry="8" fill="' + ljus + '" stroke="' + mork + '" stroke-width="1.5"/><ellipse cx="94" cy="62" rx="7" ry="8" fill="' + ljus + '" stroke="' + mork + '" stroke-width="1.5"/>' +
+        ogon(66, 94, 63, 4.6, 5.6, '#5A3B30');
     }
   };
 
@@ -170,6 +190,11 @@ var Gubbar = (function () {
     ljusapa: function () {
       var b = '#EBD6B4';
       return { bak: '', ben: ben(b, null, '#8E8F9C'), kropp: kropp(b, '<ellipse cx="80" cy="128" rx="16" ry="18" fill="#F6E9D4"/>'), armar: [b, '#8E8F9C'], lang: true };
+    },
+    elefant: function () {
+      var g = '#A9A3A0', sula = '#5E4A45', svans = 'M102 142 Q116 144 119 158';
+      return { bak: '<path d="' + svans + '" fill="none" stroke="' + K + '" stroke-width="8" stroke-linecap="round"/><path d="' + svans + '" fill="none" stroke="' + g + '" stroke-width="3.5" stroke-linecap="round"/><path d="M116 156 l6 8 M119 156 l1 9 M122 155 l-3 9" stroke="' + K + '" stroke-width="2.5" stroke-linecap="round"/>',
+        ben: ben(g, null, sula), kropp: kropp(g, '<ellipse cx="80" cy="130" rx="17" ry="19" fill="#B9B4B1"/>'), armar: [g, '#8C8582'] };
     }
   };
 
